@@ -4,7 +4,7 @@ using System.IO;
 
 namespace Lego.ChaosMod.Backend;
 public sealed class Language {
-    public static Dictionary<string, string> _table = new Dictionary<string, string>();
+    public static Dictionary<string, string> _table = [];
     public static void Load(string langCode)
     {
         string path = Util.GetPluginDirectory($"{langCode}.json");
@@ -20,6 +20,9 @@ public sealed class Language {
             ?? new Dictionary<string, string>();
     }
 
+    static string GetMissingTranslation(string defValue = "missing")
+        => _table.TryGetValue("missing_translation", out var value) ? value : defValue;
+
     public static string GetText(string key, string defaultValue = null!)
-        => _table.TryGetValue(key, out var value) ? value : (string.IsNullOrEmpty(defaultValue) ? key : defaultValue);
+        => _table.TryGetValue(key, out var value) ? value : (string.IsNullOrEmpty(defaultValue) ? GetMissingTranslation(key) : defaultValue);
 }

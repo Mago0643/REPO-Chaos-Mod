@@ -71,16 +71,24 @@ public sealed class ChaosMod: BaseUnityPlugin {
         gameObject.transform.parent = null;
         gameObject.hideFlags = HideFlags.HideAndDontSave;
 
-        Language.Load(CultureInfo.CurrentCulture.Name == "ko-KR" ? "ko" : "en-us");
-        ConfigOptionsMenu =    Config.Bind<KeyCode>("General", "Option Key",  KeyCode.F4, "AAAAAAAAAAAAAAAAAA");
-
         Logging.Init();
         Application.quitting += Logging.CleanUp;
 
+        preferences.Load(CONFIG_PATH = Util.GetPluginDirectory("CHAOS_MOD.config"));
+
+        DISABLE_TIMER = preferences.Get("Disable-Timer", false);
+        MaxEventTimer = preferences.Get("Timer-len", 20);
+        dizziness = preferences.Get("Dizziness", false);
+        familyFriendly = preferences.Get("Family", false);
+        DevMode = preferences.Get("dev", false);
+        TextDespawnTime = preferences.Get("Text despawn", 0);
+
+        string lang = preferences.Get("Language", CultureInfo.CurrentCulture.Name == "ko-KR" ? "한국어" : "English");
+        Language.Load(ChaosConfigManager.LanguageToKey[lang]);
+
         Patch();
-        Util.MakeASCIIColorsWork();
+        Util.MakeConsoleColorsWork();
         DevCommands.Register();
-        CONFIG_PATH = Util.GetPluginDirectory("CHAOS_MOD.config");
         Logging.Log($"<b>Chaos mod has been activated.</b>");
     }
 
@@ -183,6 +191,12 @@ public sealed class ChaosMod: BaseUnityPlugin {
 
         barImg = timeBar.transform.Find("FG").GetComponent<Image>();
         // barImg.color = new Color(ConfigBarColorR.Value / 255f, ConfigBarColorG.Value / 255f, ConfigBarColorB.Value / 255f, 1f);
+        try {
+            Color c = Util.HexToColor(preferences.Get("Bar_Color", "#900000"));
+            barImg.color = c;
+        } catch (Exception e) {
+            Logging.Error($"An error has occured while converting hex color code: {e.Message}");
+        }
 
         barRect = (RectTransform)barImg.transform;
 
@@ -211,21 +225,6 @@ public sealed class ChaosMod: BaseUnityPlugin {
             DebugText.fontSize = 20;
         }
         DebugText.gameObject.SetActive(IsDebug);
-
-        // fuck.....
-        GameObject settings = Instantiate(assets.LoadAsset<GameObject>("Settings"), UICanvas.transform, false);
-        options = settings.AddComponent<OptionsMenuController>();
-        FakeCursor = settings.transform.Find("Mouse Cursor").GetComponent<RawImage>();
-
-        var fuck = GameObject.Find("Cursor").transform.GetChild(0).GetComponent<RawImage>();
-        /*FakeCursor.texture = fuck.texture;
-        FakeCursor.material = fuck.material;
-        FakeCursor.rectTransform.sizeDelta = new Vector2(128f/2f, 111f/2f);
-        FakeCursor.raycastTarget = false;
-        FakeCursor.rectTransform.pivot = new Vector2(0f, 1f);*/
-        FakeCursor.gameObject.SetActive(false);
-
-        StartCoroutine(MakeOptions());
 
         //if (IsDebug)
         //    Logger.LogInfo("프리팹을 풀에 추가하는 중...");
@@ -259,187 +258,14 @@ public sealed class ChaosMod: BaseUnityPlugin {
         });
     } // void Start()
 
-    private RawImage? FakeCursor;
-    private float TextDespawnTime = 0f;
+    internal float TextDespawnTime = 0f;
 
-    // i fucking hate unity
-    IEnumerator MakeOptions()
-    {
-        // TODO: UI sucks so use MenuLib to match game's mood.
-        yield return new WaitForSeconds(0.1f);
-        var options_general = Language.GetText("options_general");
-
-        string timebarColor = Language.GetText("options_gauge_color");
-        string dizz = Language.GetText("options_dizziness");
-        string family = Language.GetText("options_family_friendly");
-        string dev = Language.GetText("options_dev_mode");
-        string timer = Language.GetText("options_timer");
-        string despawn_txt = Language.GetText("options_event_despawn_time");
-        options!.AddOption(options_general, new List<OptionItem>
-        {
-            new(timer, OptionType.Value, 5f, 120f),
-            new(Language.GetText("options_timer_desc"), OptionType.Description),
-            new(timebarColor, OptionType.Color),
-            new(Language.GetText("options_gauge_color_desc"), OptionType.Description),
-            new(dizz, OptionType.Checkbox),
-            new(Language.GetText("options_dizziness_desc"), OptionType.Description),
-            new(family, OptionType.Checkbox),
-            new(Language.GetText("options_family_friendly_desc"), OptionType.Description),
-            new(dev, OptionType.Checkbox),
-            new(Language.GetText("options_dev_mode_desc"), OptionType.Description),
-            new(despawn_txt, OptionType.Value, 0f, float.MaxValue, "s"),
-            new(Language.GetText("options_event_despawn_time_desc"), OptionType.Description)
-        });
-
-        options.SetValue($"{options_general}:{timebarColor}", new Color(144f/255f, 0, 0), false);
-        options.SetValue($"{options_general}:{dizz}", false, false);
-        options.SetValue($"{options_general}:{family}", false, false);
-        options.SetValue($"{options_general}:{dev}", false, false);
-        options.SetValue($"{options_general}:{timer}", MaxEventTimer, false);
-        options.SetValue($"{options_general}:{despawn_txt}", 0, false);
-
-        var options_lvl_evts = Language.GetText("options_lvl_evts");
-        string evt_enabled = Language.GetText("options_evts_enabled");
-        string evt_chance = Language.GetText("options_evts_chance");
-        string evt_duration = Language.GetText("options_evts_range");
-        string range = Language.GetText("options_range");
-        string float_maxValue = Language.GetText("infinity");
-        string seconds = Language.GetText("options_seconds");
-        options.AddCategory(options_lvl_evts);
-        ChaosEventManager.Init(mod =>
-        {
-            var items = new List<OptionItem> {
-                new OptionItem(mod.GetDesc(), OptionType.Description),
-                new OptionItem(evt_enabled, OptionType.Checkbox),
-                new OptionItem(evt_chance, OptionType.Value, 0f, 100f),
-                new OptionItem($"{range}: 0.0 ~ 100.0", OptionType.Description)
-            };
-
-            if (!mod.isOnce)
-            {
-                items.Add(new OptionItem(evt_duration, OptionType.Range, 1, float.MaxValue));
-                items.Add(new OptionItem($"{range}: 1.0 ~ {float_maxValue} ({seconds})", OptionType.Description));
-            }
-
-            options.AddOption(mod.GetName(), items);
-            options.SetValue($"{mod.GetName()}:{evt_enabled}", mod.enabled, false);
-            options.SetValue($"{mod.GetName()}:{evt_chance}", mod.options.chance * 100f, false);
-            if (!mod.isOnce)
-                options.SetValue($"{mod.GetName()}:{evt_duration}", new float[] { mod.minTimer, mod.maxTimer }, false);
-
-            mod.OnCreate(EventTransform!);
-        });
-        LoadAndApplySettings();
-        TextDespawnTime = options.GetValue($"{options_general}:{despawn_txt}");
-        options.onValueChanged.AddListener((OptionType type, string key, object value) => {
-            if (key.StartsWith(options_general)) {
-                string fuckSwitch = key.Substring(options_general.Length + 1);
-                if (fuckSwitch == timebarColor) {
-                    Color col = (Color)value;
-                    barImg!.color = col;
-                    hasChanges = true;
-                    preferences.Set("timebar_color", col);
-                } else if (fuckSwitch == dizz) {
-                    dizziness = (bool)value;
-                    hasChanges = true;
-                    preferences.Set("dizziness", dizziness);
-                } else if (fuckSwitch == family) {
-                    familyFriendly = (bool)value;
-                    hasChanges = true;
-                    preferences.Set("familyFriendly", familyFriendly);
-                } else if (fuckSwitch == dev) {
-                    DevMode = (bool)value;
-                    hasChanges = true;
-                    preferences.Set("devMode", DevMode);
-                } else if (fuckSwitch == timer) {
-                    MaxEventTimer = (float)value;
-                    hasChanges = true;
-                    preferences.Set("maxEventTimer", MaxEventTimer);
-                } else if (fuckSwitch == despawn_txt) {
-                    if (Generated) { // if player changed this in-game, scales the time with it.
-                        var events = controller!.events;
-                        foreach (var data in controller.events) {
-                            if (data == null) continue;
-                            if (!data.evt.isOnce) continue; // if this is timer event, we don't need to change it.
-
-                            // remap to range!!!
-                            data.evtNameText.DespawnTimer = SemiFunc.Remap(0, TextDespawnTime, 0, (float)value, data.evtNameText.DespawnTimer);
-                        }
-                    }
-
-                    TextDespawnTime = (float)value;
-                    hasChanges = true;
-                    preferences.Set("textDespawnTime", TextDespawnTime);
-                }
-            } else {
-                foreach (ChaosEvent mod in ChaosEventManager.Events)
-                {
-                    string name = mod.GetName();
-                    if (key.StartsWith(name)) { // TODO: Make Custom Options for events
-                        string sub = key.Substring(name.Length + 1);
-                        if (sub == evt_enabled) {
-                            mod.enabled = (bool)value;
-                            preferences.Set($"event.{mod.nameKey}.enabled", mod.enabled);
-                        } else if (sub == evt_chance) {
-                            mod.options.chance = (float)value / 100f;
-                            preferences.Set($"event.{mod.nameKey}.chance", mod.options.chance);
-                        } else if (sub == evt_duration) {
-                            float[] array = (float[])value;
-                            mod.minTimer = array[0];
-                            mod.maxTimer = array[1];
-                            preferences.Set($"event.{mod.nameKey}.duration", array);
-                        }
-                        hasChanges = true;
-                        break;
-                    }
-                }
-            }
-        });
-        Logging.Log("Settings are created!");
-    }
-
-    internal static SaveData GetPreferences() => Instance?.preferences;
+    internal static SaveData GetPreferences() => Instance?.preferences!;
 
     public const string CONFIG_HEADER = "CHAOS_MOD_CONFIG";
     public const bool CONFIG_DEBUG = false;
     public string CONFIG_PATH { get; private set; } = "";
     internal SaveData preferences = new(CONFIG_HEADER);
-    public void LoadAndApplySettings()
-    {
-        #pragma warning disable CS0162 // I KNOW SHUT THE FUCK UP
-        if (CONFIG_DEBUG) Logging.Warn("[CONFIG DEBUGGING ENABLED]");
-        #pragma warning restore CS0162
-        try {
-            string path = CONFIG_PATH;
-            if (!File.Exists(path))
-            {
-                Logging.Warn($"I didn't found the config file. making a new one at \"{path}\"");
-                File.WriteAllText(path, "");
-                return;
-            }
-
-            Logging.Log($"I found config file at \"{path}\"");
-
-            List<ChaosEvent> tempEvents = ChaosEventManager._events;
-
-            preferences.Load(path);
-            foreach (var item in preferences.GetAll()) {
-                if (item.Key.StartsWith("event.")) {
-                    var lmao = item.Key.Split(".");
-                    
-                    string evt_name = lmao[1];
-                    string evt_var = lmao[2];
-
-                    // use reflection instead of doing hardcoding
-                    
-                }
-            }
-        } catch (Exception e) {
-            Logging.Error($"An Error has occured while parsing config file!\n{e.Message}\n{e.StackTrace}");
-            return;
-        }
-        Logging.Log("Loaded config sucessfully!");
-    }
 
     internal void SaveSettings()
     {
@@ -462,25 +288,9 @@ public sealed class ChaosMod: BaseUnityPlugin {
     internal GameObject? adObject;
     internal bool dizziness = true;
     internal bool familyFriendly = false;
-    private bool hasChanges = false;
     bool godModOn = false;
     internal bool InitPhotonView()
     {
-        /*if (adObject == null)
-        {
-            adObject = Instantiate(assets.LoadAsset<GameObject>("AD Viewer"), Vector3.zero, Quaternion.identity);
-            adViewer = adObject.AddComponent<AdManager>();
-            adViewer.clips = new List<VideoClip>();
-
-            int adCount = 3;
-            for (int i = 1; i <= adCount; i++)
-            {
-                adViewer.clips.Add(assets.LoadAsset<VideoClip>($"ad{i}.mp4"));
-            }
-
-            adObject.transform.SetParent(UICanvas.transform, false);
-        }*/
-
         var NETWORKMAN = GameObject.FindAnyObjectByType<NetworkManager>();
         if (NETWORKMAN == null)
             return false;
@@ -523,10 +333,8 @@ public sealed class ChaosMod: BaseUnityPlugin {
     // offsetMin = (왼쪽, -하단)
     // offsetMax = (오른쪽, 상단)
 
-    // 텍스트 높이
     float text_height = 40f;
 
-    // 프리텐다드 폰트 에셋
     internal TMP_FontAsset? pretendard;
 
     internal EventListData MakeEventText(ChaosEvent mod)
@@ -649,24 +457,6 @@ public sealed class ChaosMod: BaseUnityPlugin {
         bool shouldOn = Generated && !DISABLE_TIMER;
         if (timeBar!.activeSelf != shouldOn)
             timeBar.SetActive(shouldOn);
-
-        if (Input.GetKeyDown(ConfigOptionsMenu!.Value))
-        {
-            if (options!.isShown)
-            {
-                FakeCursor!.gameObject.SetActive(false);
-                options.Hide();
-                if (hasChanges)
-                {
-                    hasChanges = false;
-                    SaveSettings();
-                }
-            } else {
-                options.Show();
-                FakeCursor!.gameObject.SetActive(true);
-            }
-        }
-        FakeCursor!.rectTransform.position = Input.mousePosition;
 
         if (!Generated)
         {

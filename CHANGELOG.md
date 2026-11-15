@@ -10,10 +10,10 @@ Is there anybody who watches this?
 	> 이벤트를 더욱 다양하게 고르기 위해 새로운 랜덤 시스템을 도입했습니다.
 - New mod icon! It's not that good, but better than before.
 	> 새 모드 아이콘입니다! 완벽하진 않지만, 전보다는 낫죠.
+- Reworked the config menu using `MenuLib`!
+	> `MenuLib`를 이용해 콘피그 메뉴를 다시 만들었습니다!
 
 ### Changes (수정점)
-- Changed option description of 'Family Friendly'.
-	> "가족 친화적" 설정의 영어 설명을 수정했습니다.
 - Changed the way how events are handled.
 	> 이벤트를 관리하는 방식을 완전히 바꾸었습니다.
 - Fixed a bug that caused config to not load all.
@@ -24,8 +24,6 @@ Is there anybody who watches this?
 	> `클럽 분위기` 이벤트에서 카메라가 비트 타던 기능을 삭제했습니다.
 - Cleaned up code structure and folder organization.
 	> 코드 구조와 폴더 정리를 하였습니다.
-- (Source code) Changed some korean comments to english.
-	> (소스 코드) 몇몇개의 한국어 주석을 영어로 바꿨습니다.
 - Updated `README` in the source code.
 	> 소스 코드 쪽의 `README`를 업데이트 하였습니다.
 - Added `CHANGELOG` in the source code.

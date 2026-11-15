@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using UnityEngine;
@@ -101,10 +102,28 @@ internal class Util
     [DllImport("kernel32.dll", SetLastError = true)]
     static extern bool SetConsoleMode(IntPtr hConsoleHandle, uint dwMode);
 
-    public static void MakeASCIIColorsWork()
+    public static void MakeConsoleColorsWork()
     {
         IntPtr consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
         GetConsoleMode(consoleHandle, out uint consoleMode);
         SetConsoleMode(consoleHandle, consoleMode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+    }
+
+    public enum ColorType { RGB, ARGB }
+
+    public static Color HexToColor(string hex, ColorType type = ColorType.RGB)
+    {
+        hex = hex.Replace("#", "").Replace("0x", "");
+        
+        int loop = type == ColorType.RGB ? 3 : 4;
+        List<byte> colors = new();
+        for (int i = 0; i < loop; i++) {
+            string code = hex.Substring(i * 2, 2);
+            colors.Add(Convert.ToByte(code, 16));
+        }
+        
+        return type == ColorType.RGB
+            ? new(colors[0] / 255f, colors[1] / 255f, colors[2] / 255f)
+            : new(colors[1] / 255f, colors[2] / 255f, colors[3] / 255f, colors[0] / 255f);
     }
 }
