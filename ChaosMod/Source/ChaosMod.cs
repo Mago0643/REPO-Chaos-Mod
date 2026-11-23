@@ -17,8 +17,6 @@ using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-using OptionItem = Lego.ChaosMod.Backend.OptionsMenuController.OptionItem;
-using OptionType = Lego.ChaosMod.Backend.OptionsMenuController.OptionType;
 using PInfo = Lego.ChaosMod.Backend.PluginInfo;
 
 namespace Lego.ChaosMod;
@@ -119,7 +117,6 @@ public sealed class ChaosMod: BaseUnityPlugin {
     internal AssetBundle? assets;
     internal TextMeshProUGUI? DebugText;
     internal Image? barImg;
-    internal OptionsMenuController? options;
     internal RectTransform? EventTransform;
     void Start()
     {
@@ -237,6 +234,8 @@ public sealed class ChaosMod: BaseUnityPlugin {
 
         Logging.Log("Setup Done. '-'");
 
+        ChaosEventManager.Init();
+
         OnLevelChange.AddListener(type => {
             switch (type) {
                 case RunManager.ChangeLevelType.RunLevel: {
@@ -281,10 +280,6 @@ public sealed class ChaosMod: BaseUnityPlugin {
     }
 
     internal GameObject? carObject;
-    // goodbye..
-    // internal CrazyCarAIScript? car;
-
-    internal AdManager? adViewer;
     internal GameObject? adObject;
     internal bool dizziness = true;
     internal bool familyFriendly = false;

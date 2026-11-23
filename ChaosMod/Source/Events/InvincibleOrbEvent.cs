@@ -14,11 +14,7 @@ public class InvincibleOrbEvent: ChaosEvent
 
     public override void Update()
     {
-        base.Update();
-
         foreach (var orb in Object.FindObjectsByType<EnemyValuable>(0))
-        {
             orb.GetComponent<PhysGrabObjectImpactDetector>().destroyDisable = true;
-        }
     }
 }

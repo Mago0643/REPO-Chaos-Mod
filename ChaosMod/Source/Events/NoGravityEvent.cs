@@ -11,9 +11,5 @@ public class NoGravityEvent: ChaosEvent
     }
 
     public override void Update()
-    {
-        base.Update();
-
-        PlayerController.instance.AntiGravity(0.1f);
-    }
+        => PlayerController.instance.AntiGravity(0.1f);
 }

@@ -11,21 +11,11 @@ public class SpinEternallyEvent: ChaosEvent
         maxTimer = 40f;
         ID = 17;
 
-        // TODO: finish this
-        onEnemyRespawned += (EnemyParent e) => {
-            e.Enemy.Stunned = true;
-        };
-    }
-
-    public override void Start()
-    {
-        base.Start();
+        onEnemyRespawned += e => e.Enemy.Stunned = true;
     }
 
     public override void Update()
     {
-        base.Update();
-
         // bayblades
         foreach (var enemy in ChaosMod.Instance.spawnedEnemys)
         {

@@ -9,17 +9,6 @@ public class HideHealthUIEvent : ChaosEvent
         ID = 9;
     }
 
-    public override void Update()
-    {
-        base.Update();
-
-        HealthUI.instance.Hide();
-    }
-
-    public override void OnFinished()
-    {
-        base.OnFinished();
-
-        HealthUI.instance.Show();
-    }
+    public override void Update() => HealthUI.instance.Hide();
+    public override void OnFinished() => HealthUI.instance.Show();
 }

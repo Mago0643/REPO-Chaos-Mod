@@ -9,10 +9,9 @@ public class RandomItemsEvent: ChaosEvent
     {
         isOnce = true;
         ID = 34;
-        options.chance = 90f;
     }
 
-    public override void Start()
+    public override void OnStart()
     {
         string itemPrefabName = "items/";
         string[] items = [ // there's a cart named 'Big Cart', it is quite bigger than Medium cart. maybe this is another LORE????
@@ -50,7 +49,5 @@ public class RandomItemsEvent: ChaosEvent
             //StatsManager.instance.itemsPurchased[attr.item.name]++;
             //StatsManager.instance.itemsPurchasedTotal[attr.item.name]++;
         }
-
-        base.Start();
     }
 }

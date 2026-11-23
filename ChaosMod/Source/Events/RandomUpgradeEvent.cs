@@ -10,15 +10,11 @@ public class RandomUpgradeEvent: ChaosEvent
         ID = 33;
     }
 
-    public override void Start()
+    public override void OnStart()
     {
         if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
         foreach (PlayerAvatar semibot in SemiFunc.PlayerGetAll())
-        {
             UpgradePlayer(semibot);
-        }
-
-        base.Start();
     }
 
     void UpgradePlayer(PlayerAvatar plr)
@@ -104,8 +100,6 @@ public class RandomUpgradeEvent: ChaosEvent
         }
 
         if (!GameManager.Multiplayer() || SemiFunc.IsMasterClient())
-        {
             plr.playerHealth.MaterialEffectOverride(PlayerHealth.Effect.Upgrade);
-        }
     }
 }

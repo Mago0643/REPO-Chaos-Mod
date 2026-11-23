@@ -10,10 +10,8 @@ public class TumbleEvent: ChaosEvent
         ID = 2;
     }
 
-    public override void Start()
+    public override void OnStart()
     {
-        base.Start();
-
         if (SemiFunc.IsMasterClientOrSingleplayer())
         {
             foreach (PlayerTumble tumble in Object.FindObjectsByType<PlayerTumble>(0))

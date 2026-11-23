@@ -11,10 +11,10 @@ public class FriendlyMonstersEvent: ChaosEvent
         ID = 18;
     }
 
-    static List<string> playerSteamIDs = new();
-    public override void Start()
+    List<string> playerSteamIDs = new();
+    public override void OnStart()
     {
-        base.Start();
+        base.OnStart();
 
         foreach (var semibot in SemiFunc.PlayerGetAll()) {
             if (!EnemyDirector.instance.debugNoVision.Contains(semibot.steamID)) {

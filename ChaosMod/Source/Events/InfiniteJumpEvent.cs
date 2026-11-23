@@ -10,21 +10,22 @@ public class InfiniteJumpEvent: ChaosEvent
         ID = 37;
     }
 
+    public override void OnStart() {
+        timer = 0f;
+    }
+
     private float timer = 0f;
     public override void Update()
     {
-        // 더 좋은 방법 추천받습니다
-        // 1초에 100번 뛰는 사람은 없겠지???????????????????????????????????
         if (timer > 0f)
             timer -= Time.fixedDeltaTime;
         else {
-            PlayerController.instance.JumpExtraCurrent = 100;
+            PlayerController.instance.JumpExtraCurrent = 200;
             timer = 1f;
         }
     }
 
-    public override void OnFinished()
-    {
+    public override void OnFinished() {
         timer = 9e9f;
         PlayerController.instance.JumpExtraCurrent = PlayerController.instance.JumpExtra;
 

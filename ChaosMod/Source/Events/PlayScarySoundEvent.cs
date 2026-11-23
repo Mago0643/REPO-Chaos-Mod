@@ -10,11 +10,11 @@ public class PlayScarySoundEvent: ChaosEvent
         isOnce = true;
     }
 
-    public override void Start()
+    public override void OnStart()
     {
         AudioClip clip = ChaosMod.Instance.assets!.LoadAsset<AudioClip>("scary_sound" + Random.Range(0, 12));
         ChaosMod.Instance.AudioSource!.PlayOneShot(clip);
 
-        base.Start();
+        base.OnStart();
     }
 }

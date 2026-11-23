@@ -10,12 +10,9 @@ public class KillAllMonsterEvent: ChaosEvent
         ID = 4;
     }
 
-    public override void Start()
+    public override void OnStart()
     {
-        base.Start();
         foreach (var enemy in Object.FindObjectsByType<EnemyHealth>(0))
-        {
             enemy.Hurt(0x7FFFFFFF, Vector3.zero);
-        }
     }
 }

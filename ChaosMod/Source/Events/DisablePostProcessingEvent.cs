@@ -12,17 +12,12 @@ public class DisablePostProcessingEvent: ChaosEvent
     }
 
     public static GameObject? post;
-    public override void Start()
+    public override void OnStart()
     {
-        base.Start();
         if (post == null) post = Object.FindAnyObjectByType<PostProcessing>().transform.parent.gameObject;
         post.SetActive(false);
-
     }
 
     public override void OnFinished()
-    {
-        base.OnFinished();
-        post!.SetActive(true);
-    }
+        => post!.SetActive(true);
 }

@@ -11,13 +11,10 @@ public class EyesBigEvent: ChaosEvent // oohhh man i love this little robots... 
         ID = 22;
     }
 
-    public override void Update()
-    {
-        base.Update();
+    public override void Update() {
         if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
+        
         foreach (PlayerAvatar avatar in SemiFunc.PlayerGetAll())
-        {
             avatar.OverridePupilSize(2f, 10, 1f, 1f, 5f, 0.5f);
-        }
     }
 }

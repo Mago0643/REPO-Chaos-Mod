@@ -11,8 +11,5 @@ public class QuakeFOVEvent: ChaosEvent
     }
 
     public override void Update()
-    {
-        base.Update();
-        CameraZoom.Instance.OverrideZoomSet(ChaosMod.Instance.dizziness ? 150f : 90f, .5f, 0.5f, 1f, ChaosMod.Instance.gameObject, 10);
-    }
+        => CameraZoom.Instance.OverrideZoomSet(ChaosMod.Instance.dizziness ? 150f : 90f, .5f, 0.5f, 1f, ChaosMod.Instance.gameObject, 10);
 }

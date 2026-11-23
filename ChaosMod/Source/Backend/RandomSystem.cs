@@ -47,7 +47,7 @@ public class RandomSystem<T> {
     }
     
     private List<T> _items;
-    private Queue<int> _results = new();
+    private List<int> _results = new();
     private int _maxItemSize = 10;
     private double _randomChance = .25;
     private System.Random rnd;
@@ -77,8 +77,8 @@ public class RandomSystem<T> {
     /// The picked item, or <c>default</c> if the item pool is empty
     /// (an error is logged in that case).
     /// </returns>
-    public T? GetValue(List<T> excludes = null!) {
-        int idx = GetValueAsInt(excludes);
+    public T? GetValue() {
+        int idx = GetValueAsInt();
         return idx == -1 ? default : _items[idx];
     }
 
@@ -86,53 +86,43 @@ public class RandomSystem<T> {
     /// <see cref="GetValue"/>, but It returns List's index.
     /// </summary>
     /// <returns>Item index</returns>
-    public int GetValueAsInt(List<T> excludes = null!) {
+    public int GetValueAsInt() {
         if (_items.Count == 0) {
             Logging.Error("Item list is empty.");
             return -1;
         }
-        if (excludes != null && excludes.Count >= _items.Count) {
-            Logging.Error("No item to choose. (excludes.Count >= Items.Count)");
-            return -1;
-        }
 
-        while  (_results.Count > 0 && _results.Count >= _maxItemSize)
-            _results.Dequeue();
+        if (_maxItemSize > 0 && _results.Count >= _maxItemSize)
+            _results.RemoveRange(0, _results.Count - _maxItemSize + 1);
 
-        int index;
-        int loops = 0;
+        int index = -1;
+        int loop = 0;
         while (true) {
-            if (rnd.NextDouble() <= _randomChance || _results.Count == 0) {
-                index = rnd.Next(_items.Count);
-            } else {
-                HashSet<int> excluded = [.. _results];
-                int nope = _items.Count - excluded.Count;
-                if (nope <= 0)
-                    index = rnd.Next(_items.Count);
-                else {
-                    int pick = rnd.Next(nope);
-                    index = 0;
-                    for (int i = 0; i < _items.Count; i++) {
-                        if (excluded.Contains(i)) continue;
-                        if (pick-- == 0) {
-                            index = i;
-                            break;
-                        }
-                    }
-                }
-            }
-
-            if (excludes == null || !excludes.Contains(_items[index])) break;
-            loops++;
-            if (loops >= 1000) {
-                index = rnd.Next(_items.Count);
-                Logging.Warn("Random System: Too many loops");
+            loop++;
+            if (loop >= 1000) {
+                Logging.Error("Random pick failed: Loop reached over 1000!");
                 break;
             }
+
+            index = rnd.Next(_items.Count);
+            if (!_results.Contains(index) || rnd.NextDouble() <= randomChance) break;
         }
 
-        if (_maxItemSize > 0) _results.Enqueue(index);
+        if (_maxItemSize > 0) _results.Add(index);
         return index;
+    }
+
+    /// <summary>
+    /// Removes last history of recent results.
+    /// </summary>
+    public int CancelLastPick()
+    {
+        if (_results.Count > 0) {
+            int val = _results[0];
+            _results.RemoveAt(0);
+            return val;
+        }
+        return -1;
     }
 
     /// <summary>

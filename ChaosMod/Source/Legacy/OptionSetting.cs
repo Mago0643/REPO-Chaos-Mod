@@ -1,9 +1,10 @@
-﻿using Lego.ChaosMod.Backend;
+﻿using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace Lego.ChaosMod.Backend;
+namespace Lego.ChaosMod.Legacy;
+[Obsolete("This is going to get exploded in the next update.", true)]
 internal class OptionSetting : MonoBehaviour, IPointerClickHandler
 {
     internal OptionsMenuController controller;

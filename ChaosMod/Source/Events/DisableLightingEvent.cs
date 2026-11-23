@@ -15,22 +15,12 @@ public class DisableLightingEvent: ChaosEvent
     public AmbientMode ogAmbientMode;
     public Color ogAmbientLight;
 
-    public override void Start()
-    {
-        base.Start();
-
-        DisableLightingEvent light = (DisableLightingEvent)Instance;
-        light.ogAmbientMode = RenderSettings.ambientMode;
-        light.ogAmbientLight = RenderSettings.ambientLight;
-
-        if (!ChaosEventManager.Excludes.Contains(Instance))
-            ChaosEventManager.Excludes.Add(Instance);
+    public override void OnStart() {
+        ogAmbientMode = RenderSettings.ambientMode;
+        ogAmbientLight = RenderSettings.ambientLight;
     }
 
-    public override void Update()
-    {
-        base.Update();
-
+    public override void Update() {
         RenderSettings.ambientMode = AmbientMode.Flat;
         RenderSettings.ambientLight = Color.white;
         RenderSettings.fog = false;
@@ -40,13 +30,8 @@ public class DisableLightingEvent: ChaosEvent
     {
         base.OnFinished();
 
-        // bug: fog colors always being black
-        DisableLightingEvent light = (DisableLightingEvent)Instance;
-        RenderSettings.ambientMode = light.ogAmbientMode;
-        RenderSettings.ambientLight = light.ogAmbientLight;
+        RenderSettings.ambientMode = ogAmbientMode;
+        RenderSettings.ambientLight = ogAmbientLight;
         RenderSettings.fog = true;
-
-        if (ChaosEventManager.Excludes.Contains(Instance))
-            ChaosEventManager.Excludes.Remove(Instance);
     }
 }

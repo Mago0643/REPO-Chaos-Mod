@@ -15,20 +15,14 @@ public class TimeMultEvent: ChaosEvent
     }
 
     public override string GetName()
-    {
-        return Language.GetText(nameKey).Replace("%f", mults[selectedIdx].ToString());
-    }
+        => Language.GetText(nameKey).Replace("%f", mults[selectedIdx].ToString());
 
-    public override void Start()
+    public override void OnStart()
     {
-        base.Start();
         selectedIdx = Random.Range(0, mults.Length);
         ChaosMod.Instance.controller!.timeScale = mults[selectedIdx];
     }
 
     public override void OnFinished()
-    {
-        ChaosMod.Instance.controller!.timeScale = 1f;
-        base.OnFinished();
-    }
+        => ChaosMod.Instance.controller!.timeScale = 1f;
 }

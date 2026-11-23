@@ -10,21 +10,15 @@ public class InvincibleEvent: ChaosEvent
         ID = 36;
     }
 
-    public override void Start()
+    public override void OnStart()
     {
         foreach (PlayerAvatar plr in SemiFunc.PlayerGetAll())
-        {
             plr.playerHealth.godMode = true;
-        }
-        base.Start();
     }
 
     public override void OnFinished()
     {
         foreach (PlayerAvatar plr in SemiFunc.PlayerGetAll())
-        {
             plr.playerHealth.godMode = false;
-        }
-        base.OnFinished();
     }
 }

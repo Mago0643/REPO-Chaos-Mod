@@ -25,12 +25,8 @@ public class ThinkFastEvent: ChaosEvent
         StunItemPrefab = Resources.Load<GameObject>(StunItemPath);
     }
 
-    public override void Start()
-    {
-        base.Start();
-
-        ChaosMod.Instance.StartCoroutine(Flashback());
-    }
+    public override void OnStart()
+        => ChaosMod.Instance.StartCoroutine(Flashback());
 
     IEnumerator Flashback()
     {

@@ -16,10 +16,11 @@ public sealed class DidYouSeeThatEvent: ChaosEvent
         SkeletonPrefab = ChaosMod.Instance.assets!.LoadAsset<GameObject>("Skeleton Running");
     }
 
-    public override void Start()
-    {
-        base.Start();
+    public override void OnStart() {
+        timer = 0f;
+        textTimer = -100f;
         sk_cooldown = Random.Range(1f, 2f);
+        nameKey = "evt_did_you_see_that";
     }
 
     float sk_cooldown = 0f;
@@ -44,10 +45,7 @@ public sealed class DidYouSeeThatEvent: ChaosEvent
     }
 
     public override void OnFinished()
-    {
-        base.OnFinished();
-        LmaoSkeleton?.SetActive(false);
-    }
+        => LmaoSkeleton?.SetActive(false);
 
     static GameObject? LmaoSkeleton;
     static Animator? anim;
@@ -62,7 +60,6 @@ public sealed class DidYouSeeThatEvent: ChaosEvent
 
     public override void OnLeave()
     {
-        Logging.Log("Leaving to menu");
         Object.Destroy(LmaoSkeleton);
         LmaoSkeleton = null!;
         anim = null!;

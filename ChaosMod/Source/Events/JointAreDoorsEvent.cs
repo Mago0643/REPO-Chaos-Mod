@@ -11,15 +11,13 @@ public class JointAreDoorsEvent: ChaosEvent // hmm
         ID = 12;
     }
 
-    public override void Start()
+    public override void OnStart()
     {
-        base.Start();
-
         var doorTarget = Object.FindAnyObjectByType<DirtFinderMapDoorTarget>();
         if (doorTarget == null)
         {
             if (ChaosMod.IsDebug)
-                Logging.Warn("DirtFinderMapDoorTarget을 찾지 못하였습니다.");
+                Logging.Warn("Cannot find DirtFinderMapDoorTarget");
             return;
         }
 

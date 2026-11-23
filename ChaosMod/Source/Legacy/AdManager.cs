@@ -6,8 +6,8 @@ using TMPro;
 using UnityEngine.Video;
 using UnityEngine.UI;
 
-namespace Lego.ChaosMod.Backend;
-
+namespace Lego.ChaosMod.Legacy;
+[Obsolete("This is going to get exploded in the next update.", true)]
 public sealed class AdManager : MonoBehaviour
 {
     private TextMeshProUGUI ADText;

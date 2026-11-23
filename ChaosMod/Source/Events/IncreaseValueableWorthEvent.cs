@@ -5,38 +5,30 @@ using UnityEngine;
 namespace Lego.ChaosMod.Events;
 public class IncreaseValuableWorthEvent: ChaosEvent
 {
-    internal static float[] mults = [];
-    internal static int selectedIdx = 0;
+    float[] mults = [];
+    int selectedIdx = 0;
 
     public IncreaseValuableWorthEvent(float[] mults): base("귀중품 가격", "evt_increase_valuable_desc")
     {
         isOnce = true;
         options.oncePerLevel = true;
-        IncreaseValuableWorthEvent.mults = mults;
+        this.mults = mults;
         ID = 16;
     }
 
     public override string GetName()
-    {
-        return Language.GetText("evt_increase_valuable").Replace("%f", mults[selectedIdx].ToString());
-    }
+        => Language.GetText("evt_increase_valuable").Replace("%f", mults[selectedIdx].ToString());
 
-    public override void Start()
-    {
-        base.Start();
-
+    public override void OnStart() {
         List<ValuableObject> items = ValuableDirector.instance.valuableList;
-        if (items == null || items.Count == 0)
-        {
+        if (items == null || items.Count == 0) {
             if (ChaosMod.IsDebug)
                 Logging.Warn("Did not found any valuables. no increasing cash for you.");
             return;
         }
 
         selectedIdx = Random.Range(0, mults.Length);
-
-        foreach (var item in items)
-        {
+        foreach (var item in items) {
             if (item == null)
             {
                 if (ChaosMod.IsDebug)

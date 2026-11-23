@@ -69,22 +69,10 @@ public class SayRandomThingsEvent: ChaosEvent {
         return strings;
     }
 
-    public override void Start()
-    {
-        base.Start();
+    public override void OnStart() {
         ChatManager chat = ChatManager.instance;
 
         // also TODO: If there's an player who turned on family friendly, make all players do not say swer words
-
-        /*string speech = tries[Random.Range(0, tries.Length)];
-        if (ChaosMod.Instance.familyFriendly) {
-            string[] cussWords = { "fuck", "fucking", "suck", "bitch", "idiot", "kill" };
-            foreach (string word in cussWords)
-            {
-                if (speech.Contains(word))
-                    speech = speech.Replace(word, "(REDACTED)");
-            }
-        }*/
 
         var dialogue = ConvertStringShitWhatever( Language.GetText("evt_say_random_thing_dialogues" + (ChaosMod.Instance.familyFriendly ? "_family_friendly" : "")) );
         string speech = dialogue[Random.Range(0, dialogue.Count)];

@@ -18,9 +18,9 @@ public class CarCrash: ChaosEvent // this is unused, because car was showing err
         }
     }
 
-    public override void Start()
+    public override void OnStart()
     {
-        base.Start();
+        base.OnStart();
 
         /*ChaosMod.Instance.car!.transform.position = Vector3.zero;
         ChaosMod.Instance.car.transform.rotation = Quaternion.identity;

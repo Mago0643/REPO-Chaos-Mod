@@ -214,7 +214,7 @@ public sealed class ChaosConfigManager
     };
     internal static Dictionary<string, int> LanguageMaxCharacter { get; } = new() {
         {"한국어", 28},
-        {"English", 40}
+        {"English", 70}
     };
 
     static void MakeLocalized(string key, string fallback, System.Action<string> onApply)
@@ -228,7 +228,7 @@ public sealed class ChaosConfigManager
     {
         var scroller = text.gameObject.AddComponent<REPOTextScroller>();
         scroller.maxCharacters = maxCharacters;
-        // text.enableAutoSizing = false;
+        text.enableAutoSizing = false;
         ChaosMod.Instance.StartCoroutine(scroller.Animate());
         return scroller;
     }
@@ -263,7 +263,7 @@ public sealed class ChaosConfigManager
             };
             MakeLocalized("options_language", "Language", translated => slider.labelTMP.text = translated);
             MakeLocalized("options_language_desc", "The language to use in this mod.", translated => slider.descriptionTMP.text = translated);
-            AddREPOTextScroller(slider.descriptionTMP, LanguageMaxCharacter[save.Get("Language", "English")]);
+            // AddREPOTextScroller(slider.descriptionTMP, LanguageMaxCharacter[save.Get("Language", "English")]);
             return slider.rectTransform;
         });
 
@@ -286,7 +286,7 @@ public sealed class ChaosConfigManager
                 translated => slider.descriptionTMP.text = translated
             );
             
-            var shit = AddREPOTextScroller(slider.descriptionTMP, LanguageMaxCharacter[save.Get("Language", "English")]);
+            // var shit = AddREPOTextScroller(slider.descriptionTMP, LanguageMaxCharacter[save.Get("Language", "English")]);
             return slider.rectTransform;
         });
 
@@ -395,7 +395,7 @@ public sealed class ChaosConfigManager
                 "This sets once-trigger event text's despawn time.\n(it is the thing that shows event name on screen with no time)\nIf value is zero, then it will be deleted on speific position.",
                 t => slider.descriptionTMP.text = t
             );
-            AddREPOTextScroller(slider.descriptionTMP, LanguageMaxCharacter[save.Get("Language", "English")]);
+            // AddREPOTextScroller(slider.descriptionTMP, LanguageMaxCharacter[save.Get("Language", "English")]);
             return slider.rectTransform;
         });
     }

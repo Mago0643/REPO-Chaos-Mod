@@ -65,18 +65,14 @@ public sealed class ChaosController: MonoBehaviour
         if (!(eventIndex >= 0 && eventIndex < array.Count)) return;
 
         ChaosEvent template = array[eventIndex];
-        ChaosEvent mod = template.Clone();
-        if (!mod.isOnce) { 
-            mod.minTimer = template.minTimer;
-            mod.maxTimer = template.maxTimer;
-        }
-        mod.Start();
-        events.Add(ChaosMod.Instance.MakeEventText(mod));
+        template.Start();
+
+        events.Add(ChaosMod.Instance.MakeEventText(template));
         ChaosMod.Instance.ResetText();
-        mod.StartPost();
+        template.StartPost();
 
         if (ChaosMod.IsDebug) {
-            Logging.Log("Got new event: " + mod.GetName());
+            Logging.Log("Got new event: " + template.GetName());
         }
     }
 
@@ -109,15 +105,15 @@ public sealed class ChaosController: MonoBehaviour
         {
             try
             {
-                int modIndex = evtRand.GetValueAsInt(ChaosEventManager.Excludes);
-                ChaosEvent tempMod = evtRand.Items[modIndex];
+                int modIndex = evtRand.GetValueAsInt();
+                ChaosEvent tempEvent = evtRand.Items[modIndex];
 
                 bool isExcludedMod = false;
-                bool chanceChoosen = Random.Range(0f, 1f) <= Mathf.Clamp01(tempMod.Instance.options.chance);
-                bool hasTimerDoneOrIsOnce = tempMod.isOnce || tempMod.timerSelf <= 0f;
-                bool isMultiplayerOnly =  tempMod.Instance.options.multiplayerOnly;
-                bool isSingleplayerOnly = tempMod.Instance.options.singleplayerOnly;
-                bool excludedOptions = tempMod.enabled;
+                bool chanceChoosen = Random.Range(0f, 1f) <= Mathf.Clamp01(tempEvent.options.chance);
+                bool hasTimerDoneOrIsOnce = tempEvent.isOnce || tempEvent.timerSelf <= 0f;
+                bool isMultiplayerOnly =  tempEvent.options.multiplayerOnly;
+                bool isSingleplayerOnly = tempEvent.options.singleplayerOnly;
+                bool excludedOptions = tempEvent.enabled;
                 bool type = true;
                 if ((isMultiplayerOnly && !GameManager.Multiplayer()) || (isSingleplayerOnly && GameManager.Multiplayer()))
                     type = false;
@@ -125,11 +121,10 @@ public sealed class ChaosController: MonoBehaviour
                 if (ChaosMod.IsDebug)
                     Logging.Log($"!isExcludedMod: {!isExcludedMod} && chanceChoosen: {chanceChoosen} && hasTimerDoneOrIsOnce: {hasTimerDoneOrIsOnce} && isMultiplayerOnly: {isMultiplayerOnly} && excludeOptions: {excludedOptions}");
 
-                if (!isExcludedMod && chanceChoosen && hasTimerDoneOrIsOnce && type && excludedOptions)
-                {
-                    if (!tempMod.isOnce)
+                if (!isExcludedMod && chanceChoosen && hasTimerDoneOrIsOnce && type && excludedOptions) {
+                    if (!tempEvent.isOnce)
                     {
-                        int index = events.FindIndex(data => data.evt.nameKey == tempMod.nameKey && !data.evt.isOnce && data.evt.timerSelf > 0f);
+                        int index = events.FindIndex(data => data.evt.nameKey == tempEvent.nameKey && !data.evt.isOnce && data.evt.timerSelf > 0f);
                         if (index != -1)
                         {
                             if (GameManager.Multiplayer())
@@ -147,6 +142,8 @@ public sealed class ChaosController: MonoBehaviour
 
                     return;
                 }
+
+                evtRand.CancelLastPick();
             } catch (System.Exception e) {
                 Logging.Error($"{e.Message}\n{e.StackTrace}");
             }
@@ -156,7 +153,7 @@ public sealed class ChaosController: MonoBehaviour
         Logging.Warn("I don't know what to choose.");
     }
 
-    public static ChaosEvent FindModWithName(string name)
+    public static ChaosEvent? FindModWithName(string name)
     {
         var mod = ChaosEventManager.Events.Find(m => m.GetName() == name);
         if (mod == null)
@@ -165,7 +162,7 @@ public sealed class ChaosController: MonoBehaviour
                 Logging.Warn($"Event name '{name}' does not exists!");
             return null;
         }
-        return mod.Clone();
+        return mod;
     }
 
     [PunRPC]
@@ -175,7 +172,7 @@ public sealed class ChaosController: MonoBehaviour
 
         try
         {
-            ChaosEvent mod = FindModWithName(evtName);
+            ChaosEvent? mod = FindModWithName(evtName);
             if (mod != null && !mod.finished)
             {
                 if (ChaosMod.IsDebug)

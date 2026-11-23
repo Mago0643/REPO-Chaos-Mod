@@ -13,10 +13,8 @@ public class PlayMonsterSoundEvent: ChaosEvent
         ID = 7;
     }
 
-    public override void Start()
+    public override void OnStart()
     {
-        base.Start();
-
         // ((MonsterSound)Instance).options.chance -= 0.05f;
         // ChaosMod.Instance.EnemyAS.PlayOneShot(sounds[Random.Range(1, sounds.Count)], 0.5f);
         AudioClip clip = null!;

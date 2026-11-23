@@ -1,9 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
+using DataValue = Lego.ChaosMod.Backend.SaveData.DataValue;
 
 namespace Lego.ChaosMod.Backend;
-public class EventOptions
-{
+public struct EventOptions {
     /// <summary>
     /// The probability that the event will occur. (0 ~ 1 range)
     /// </summary>
@@ -31,6 +32,8 @@ public class EventOptions
     /// </summary>
     public bool hideTimer = false;
 
+    
+
     public EventOptions(float chance = 1f, bool oncePerLevel = false, bool multiplayerOnly = false, bool singleplayerOnly = false, bool hideTimer = false)
     {
         this.chance = Mathf.Clamp01(chance);
@@ -41,25 +44,118 @@ public class EventOptions
     }
 }
 
-[Obsolete("Modifier is deprecated, use ChaosEvent instead.")]
-public class Modifier: ChaosEvent { public Modifier(string nameKey, string descriptionKey): base(nameKey, descriptionKey) {} }
+public sealed class EventPrefs {
+    // these are cannot be used as save key name, because every config uses this by default.
+    private static string[] exception_save_key_name = [ "enabled", "chance", "timeMult" ];
 
-public class ChaosEvent
-{
     /// <summary>
-    /// Original instance of this event.
+    /// The language key name of this config data.
     /// </summary>
-    public ChaosEvent Instance { get; set; }
+    public string nameKey = "missing_translation";
 
+    /// <summary>
+    /// The language key description of this config data. <para>
+    /// <b>Please remind that description can not be seen with some value types.</b></para>
+    /// </summary>
+    public string descKey = "missing_translation";
+    
+    /// <summary>
+    /// The save data key for this config data.
+    /// </summary>
+    public string saveDataKey {
+        get => _saveDataKey;
+        set {
+            if (!string.IsNullOrEmpty(exception_save_key_name.Find(str => str == value))) {
+                Logging.Error($"You cannot use keyword \"{value}\" as a config key.");
+                return;
+            }
+            _saveDataKey = value;
+        }
+    }
+    private string _saveDataKey = "";
+
+    public DataValue defaultValue;
+    
+    /// <summary>
+    /// The current data value from preferences.
+    /// </summary>
+    public DataValue Value { get; internal set; }
+
+    /// <summary>
+    /// The config target of chaos event.
+    /// </summary>
+    public ChaosEvent Event { get; internal set; }
+
+    /// <summary>
+    /// Creates new Event Config data.
+    /// </summary>
+    /// <param name="cEvent">The target chaos event.</param>
+    /// <param name="nameKey">Name language key, for showing in the options menu.</param>
+    /// <param name="descKey">Description language key, for showing in the options menu.</param>
+    /// <param name="saveDataKey">Key name to save in the preferences.</param>
+    public EventPrefs(ChaosEvent cEvent, string nameKey, string descKey, string saveDataKey, DataValue defaultValue) {
+        this.nameKey = nameKey;
+        this.descKey = descKey;
+        this.saveDataKey = saveDataKey;
+        this.Event = cEvent;
+        this.defaultValue = defaultValue;
+    }
+
+    /// <summary>
+    /// Creates new Event Config data, without description key.
+    /// </summary>
+    /// <param name="cEvent">The target chaos event.</param>
+    /// <param name="nameKey">Name language key, for showing in the options menu.</param>
+    /// <param name="saveDataKey">Key name to save in the preferences.</param>
+    public EventPrefs(ChaosEvent cEvent, string nameKey, string saveDataKey, DataValue defaultValue) {
+        this.nameKey = nameKey;
+        this.saveDataKey = saveDataKey;
+        this.Event = cEvent;
+        this.defaultValue = defaultValue;
+    }
+
+    bool PrefNullCheck(SaveData prefs) {
+        if (prefs == null) {
+            Logging.Error("Failed to write config data to the preferences.");
+            Logging.Error("Preferences are not initialized. You shouldn't seeing this. What have you done?");
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Writes current config data to the preferences.
+    /// </summary>
+    internal void Save() {
+        var prefs = ChaosMod.GetPreferences();
+        if (PrefNullCheck(prefs)) return;
+
+        prefs.Set($"{Event.ogNameKey}_{saveDataKey}", Value);
+    }
+
+    /// <summary>
+    /// If you trying to get value, see <see cref="Value"/>!! <para>
+    /// This function force reads data value from preferences.</para>
+    /// </summary>
+    public DataValue GetValueFromPreferences() {
+        var prefs = ChaosMod.GetPreferences();
+        if (PrefNullCheck(prefs)) return defaultValue;
+
+        if (prefs.HasKey($"{Event.ogNameKey}_{saveDataKey}"))
+            return prefs.Get<DataValue>($"{Event.ogNameKey}_{saveDataKey}");
+        Logging.Error($"Cannot found config data with key: \"{Event.ogNameKey}_{saveDataKey}\"");
+        return defaultValue;
+    }
+}
+
+[Obsolete("Modifier is deprecated, use ChaosEvent instead.")]
+public abstract class Modifier: ChaosEvent { public Modifier(string nameKey, string descriptionKey): base(nameKey, descriptionKey) {} }
+public abstract class ChaosEvent
+{
     /// <summary>
     /// The instance of <c>ChaosController</c>.
     /// </summary>
     protected ChaosController controller => ChaosController.instance;
-
-    /// <summary>
-    /// Whether this event is a replica.
-    /// </summary>
-    public bool isClone = false;
 
     /// <summary>
     /// Whether this event has ended.
@@ -147,23 +243,45 @@ public class ChaosEvent
     /// </summary>
     public Action<EnemyParent> onEnemyDeath;
 
+    /// <summary>
+    /// User's preferences for this event.
+    /// </summary>
+    public List<EventPrefs> prefs = [];
+
+    /// <summary>
+    /// Default preferences for this event.
+    /// </summary>
+    internal List<EventPrefs> defaultPrefs = [];
+
+    internal string ogNameKey = "";
     public ChaosEvent(string nameKey, string descriptionKey)
     {
-        this.nameKey = nameKey;
+        ogNameKey = this.nameKey = nameKey;
         this.descriptionKey = descriptionKey;
         options = new EventOptions();
-        if (!isClone)
-            Instance = this;
+
+        defaultPrefs = [
+            new(this, "options_evts_enabled", "enabled", true),
+            new(this, "options_evts_chance", "chance", 0f),
+            new(this, "options_evts_range", "timeMult", 1f)
+        ];
     }
+
+    /// <summary>
+    /// Called when this event registered in chaos event manager. <para>
+    /// You <b>"should"</b> set up options in here. </para>
+    /// </summary>
+    public virtual void OnRegister() {}
 
     /// <summary>
     /// Called when this event starts.
     /// <para>
-    /// <c>controller.events</c> does not have this event at this time.
+    /// This event not added in the <c>controller.events</c> list yet.
     /// </para>
     /// </summary>
-    public virtual void Start()
-    {
+    public virtual void OnStart() {}
+
+    public void Start() {
         timerSelf = GetTime();
 
         if (ChaosMod.IsDebug)
@@ -174,6 +292,8 @@ public class ChaosEvent
             if (!ChaosEventManager.Excludes.Contains(this))
                 ChaosEventManager.Excludes.Add(this);
         }
+
+        OnStart();
     }
 
     /// <summary>
@@ -200,7 +320,7 @@ public class ChaosEvent
     /// <summary>
     /// Called when this event starts, but late.
     /// <para>
-    /// You can find this event at <c>controller.events</c> in this method.
+    /// This method calls after appending this event to the <c>controller.events</c>
     /// </para>
     /// </summary>
     public virtual void StartPost() {}
@@ -247,29 +367,13 @@ public class ChaosEvent
     /// </summary>
     public virtual void Update() {}
 
+    public void Finish() {
+        finished = true;
+        OnFinished();
+    }
+
     /// <summary>
     /// Called when event is finished.
     /// </summary>
-    public virtual void OnFinished()
-    {
-        finished = true;
-    }
-
-    /// <summary>
-    /// Clones this event.
-    /// </summary>
-    public ChaosEvent Clone()
-    {
-        var copy = (ChaosEvent)MemberwiseClone();
-        copy.isClone = true;
-        copy.Instance = this;
-        
-        return Instance;
-    }
-
-    /// <summary>
-    /// Called when cloned this object. <para>
-    /// Do it here if you need to make new references. such as List, Dictionary, Some other classes. </para>
-    /// </summary>
-    public virtual void OnCloned() {}
+    public virtual void OnFinished() {}
 }

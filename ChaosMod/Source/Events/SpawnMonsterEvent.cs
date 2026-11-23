@@ -6,32 +6,26 @@ using UnityEngine;
 namespace Lego.ChaosMod.Events;
 public class SpawnMonsterEvent: ChaosEvent
 {
-    internal static int selectedIdx = 0;
-    internal static int[] counts = [];
+    int selectedIdx = 0;
+    int[] counts = [];
     public SpawnMonsterEvent(int[] counts): base("evt_spawn_monsters", "evt_spawn_monsters_desc")
     {
-        SpawnMonsterEvent.counts = counts;
+        this.counts = counts;
         isOnce = true;
+        options.oncePerLevel = true;
         ID = 1;
     }
 
     public override string GetName()
         => Language.GetText(nameKey).Replace("%f", counts[selectedIdx].ToString());
 
-    public override void Start()
-    {
-        base.Start();
+    public override void OnStart() {
         selectedIdx = Random.Range(0, counts.Length);
         if (ChaosMod.IsDebug)
             Logging.Log("Spawn " + counts[selectedIdx] + " enemys");
         if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
 
         var points = Object.FindObjectsByType<LevelPoint>(0);
-        foreach (var mod in ChaosEventManager.Events)
-        {
-            if (mod is SpawnMonsterEvent && !ChaosEventManager.Excludes.Contains(mod.Instance))
-                ChaosEventManager.Excludes.Add(mod.Instance);
-        }
 
         int choosen = 0;
         List<EnemySetup> enemies = [

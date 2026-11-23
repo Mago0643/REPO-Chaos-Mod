@@ -14,32 +14,16 @@ public class ClubMoodEvent: ChaosEvent // this thing annoys some people i think?
         ID = 29;
         float tempBPS = 60f / BPM;
 
-        while (minTimer < 60f)
-        {
-            minTimer += tempBPS;
-        }
+        while (minTimer < 60f) minTimer += tempBPS;
         maxTimer = minTimer;
-        while (maxTimer < 90f)
-        {
-            maxTimer += tempBPS;
-        }
+        while (maxTimer < 90f) maxTimer += tempBPS;
     }
 
     Color ogLight = Color.clear;
     private List<PlayerAvatar> players;
     private PhysGrabObject[] items;
-    public override void Start()
+    public override void OnStart()
     {
-        base.Start();
-
-        foreach (var evt in ChaosEventManager.Events)
-        {
-            if (evt is ClubMoodEvent)
-                ChaosEventManager.Excludes.Add(evt);
-        }
-
-        // ChaosMod.Instance.spawnedEnemys = GameObject.FindObjectsByType<EnemyParent>(0).ToHashSet();
-
         src = ChaosMod.Instance.ClubSource!;
         src.volume = 0f;
         src.Play();
@@ -52,6 +36,7 @@ public class ClubMoodEvent: ChaosEvent // this thing annoys some people i think?
 
         players = SemiFunc.PlayerGetAll();
         ChaosMod.Instance.StartCoroutine(MusicFadeIn());
+        lastBeat = -1;
     }
 
     IEnumerator MusicFadeIn()
@@ -163,19 +148,12 @@ public class ClubMoodEvent: ChaosEvent // this thing annoys some people i think?
 
     public override void OnFinished()
     {
-        foreach (var evt in ChaosEventManager.Events)
-        {
-            if (evt is ClubMoodEvent)
-                ChaosEventManager.Excludes.Remove(evt);
-        }
         ChaosMod.Instance.StartCoroutine(MusicFadeOut());
         RenderSettings.ambientLight = ogLight;
-        for (int i = 0; i < ChaosController.instance.events.Count; i++)
-        {
+        for (int i = 0; i < ChaosController.instance.events.Count; i++) {
             TextLerp text = ChaosController.instance.events[i].evtNameText;
             if (!(bool)text) continue;
             text.posOffset = Vector2.zero;
         }
-        base.OnFinished();
     }
 }

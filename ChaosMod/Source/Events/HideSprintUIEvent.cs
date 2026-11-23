@@ -10,17 +10,6 @@ public class HideSprintUIEvent : ChaosEvent
         ID = 10;
     }
 
-    public override void Update()
-    {
-        base.Update();
-
-        EnergyUI.instance.Hide();
-    }
-
-    public override void OnFinished()
-    {
-        base.OnFinished();
-
-        EnergyUI.instance.Show();
-    }
+    public override void Update() => EnergyUI.instance.Hide();
+    public override void OnFinished() => EnergyUI.instance.Show();
 }

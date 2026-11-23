@@ -10,28 +10,10 @@ public class BreakAllDoorEvent: ChaosEvent // this also gets too annoying if all
         ID = 6;
     }
 
-    public override void Start()
-    {
-        base.Start();
-
-        /*if (ModVars.brokeAllDoor_didRun)
-        {
-            foreach (var @object in Object.FindObjectsByType<HingeJoint>(0))
-            {
-                @object.GetComponent<PhysGrabObjectImpactDetector>().BreakHeavy(Vector3.zero, true);
-            }
-            return;
-        }
-
-        ModVars.brokeAllDoor_didRun = true;*/
-        foreach (var @object in GameObject.FindObjectsByType<HingeJoint>(0))
-        {
-            if (/*@object.transform.name.Contains("Hinge")*/ true)
-            {
-                // 물리 충격을 주어서 문 부수기
-                Rigidbody rb = @object.GetComponent<Rigidbody>();
-                rb.AddForce(Vector3.forward * 5000f, ForceMode.Impulse);
-            }
+    public override void OnStart() {
+        foreach (var @object in GameObject.FindObjectsByType<HingeJoint>(0)) {
+            Rigidbody rb = @object.GetComponent<Rigidbody>();
+            rb.AddForce(@object.transform.forward, ForceMode.Impulse);
         }
     }
 }

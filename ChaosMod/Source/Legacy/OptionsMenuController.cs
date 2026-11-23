@@ -1,11 +1,14 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using Lego.ChaosMod.Backend;
 
-namespace Lego.ChaosMod.Backend;
+namespace Lego.ChaosMod.Legacy;
 // this is client-side script
+[Obsolete("This is going to get exploded in the next update.", true)]
 internal sealed class OptionsMenuController: MonoBehaviour {
     public enum OptionType : int
     {

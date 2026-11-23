@@ -8,9 +8,8 @@ public class ForcePauseEvent: ChaosEvent // why this does not work??
         isOnce = true;
     }
 
-    public override void Start()
-    {
-        base.Start();
+    public override void OnStart() {
+        base.OnStart();
         MenuPageEsc.instance?.menuPage.PageStateSet(MenuPage.PageState.Opening);
     }
 }

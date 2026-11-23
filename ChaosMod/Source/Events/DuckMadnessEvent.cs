@@ -22,13 +22,9 @@ public class DuckMadnessEvent: ChaosEvent // another annoying event that i made
     }
 
     public List<ItemRubberDuck> ducks = new List<ItemRubberDuck>();
-    public override void Start()
+    public override void OnStart()
     {
-        base.Start();
         if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
-
-        if (!ChaosEventManager.Excludes.Contains(Instance))
-            ChaosEventManager.Excludes.Add(Instance);
 
         var players = SemiFunc.PlayerGetAll();
         foreach (var player in players)
@@ -60,18 +56,16 @@ public class DuckMadnessEvent: ChaosEvent // another annoying event that i made
 
                 // add to list
                 var duck = @object.GetComponent<ItemRubberDuck>();
-                ((DuckMadnessEvent)Instance).ducks.Add(duck);
+                ducks.Add(duck);
             }
         }
     }
 
     public override void Update()
-    {
-        base.Update();
-        
+    {   
         if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
 
-        foreach (var duck in ((DuckMadnessEvent)Instance).ducks)
+        foreach (var duck in ducks)
         {
             var grabber = duck.GetComponent<PhysGrabObject>();
 
@@ -95,14 +89,11 @@ public class DuckMadnessEvent: ChaosEvent // another annoying event that i made
         }
     }
 
-    public override void OnFinished()
-    {
-        base.OnFinished();
-        
+    public override void OnFinished() {   
         if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
-        for (int i = 0; i < ((DuckMadnessEvent)Instance).ducks.Count; i++)
+        for (int i = 0; i < ducks.Count; i++)
         {
-            var obj = ((DuckMadnessEvent)Instance).ducks[i].gameObject;
+            var obj = ducks[i].gameObject;
             if (obj == null)
                 continue;
 
@@ -111,9 +102,6 @@ public class DuckMadnessEvent: ChaosEvent // another annoying event that i made
             else
                 Object.Destroy(obj);
         }
-        ((DuckMadnessEvent)Instance).ducks.Clear();
-
-        if (ChaosEventManager.Excludes.Contains(Instance))
-            ChaosEventManager.Excludes.Remove(Instance);
+        ducks.Clear();
     }
 }

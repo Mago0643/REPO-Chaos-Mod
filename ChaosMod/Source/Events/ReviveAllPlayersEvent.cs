@@ -9,15 +9,11 @@ public class ReviveAllPlayersEvent: ChaosEvent
         isOnce = true;
     }
 
-    public override void Start()
-    {
-        base.Start();
+    public override void OnStart() {
         if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
 
-        foreach (var plr in SemiFunc.PlayerGetAll())
-        {
-            if (Util.GetInternalVar<bool>(plr, "deadSet"))
-            {
+        foreach (var plr in SemiFunc.PlayerGetAll()) {
+            if (Util.GetInternalVar<bool>(plr, "deadSet")) {
                 plr.Revive();
                 // total health 2, but i don't think this works
                 plr.playerHealth.Heal(1);

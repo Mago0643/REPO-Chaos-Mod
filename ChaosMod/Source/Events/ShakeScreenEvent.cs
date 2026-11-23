@@ -12,9 +12,8 @@ public class ShakeScreenEvent: ChaosEvent
         ID = 15;
     }
 
-    public override void Start()
+    public override void OnStart()
     {
-        base.Start();
         if (!ChaosMod.Instance.dizziness)
             return;
 
@@ -25,7 +24,6 @@ public class ShakeScreenEvent: ChaosEvent
 
     public override void Update()
     {
-        base.Update();
         if (!ChaosMod.Instance.dizziness)
             return;
 
@@ -35,7 +33,6 @@ public class ShakeScreenEvent: ChaosEvent
 
     public override void OnFinished()
     {
-        base.OnFinished();
         if (!ChaosMod.Instance.dizziness)
             return;
 
@@ -66,8 +63,7 @@ public class ShakeScreenEvent: ChaosEvent
 
         System.Func<float, float> ease = t => Mathf.Pow(-t, 3.322f) + 1f;
         float step = 0f;
-        while (step < 1f)
-        {
+        while (step < 1f) {
             src.volume = ease(step);
             step += Time.unscaledDeltaTime;
             yield return new WaitForEndOfFrame();

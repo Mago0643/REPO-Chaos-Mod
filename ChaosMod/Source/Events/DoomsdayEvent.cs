@@ -12,16 +12,12 @@ public class DoomsdayEvent: ChaosEvent
         maxTimer = 60f;
     }
 
-    private static List<PhysGrabObject> items = new();
+    List<PhysGrabObject> items = new();
 
-    public override void Start()
-    {
-        base.Start();
-
+    public override void OnStart() {
         items = Object.FindObjectsByType<PhysGrabObject>(0).ToList();
         // do not make cart and tumbled players go crazy move because it makes the game unplayable
         items.RemoveAll(x => x.transform.name.Contains("Cart") || x.transform.name.Contains("Tumble"));
-        // ChaosMod.Instance.spawnedEnemys = GameObject.FindObjectsByType<EnemyParent>(0).ToHashSet();
     }
 
     public override void Update()

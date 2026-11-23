@@ -1,7 +1,10 @@
+using System;
 using TMPro;
 using UnityEngine;
+using Lego.ChaosMod.Backend;
 
-namespace Lego.ChaosMod.Backend;
+namespace Lego.ChaosMod.Legacy;
+[Obsolete("This is going to get exploded in the next update.", true)]
 internal class TextWaver: MonoBehaviour
 {
     internal float radius = 10f;

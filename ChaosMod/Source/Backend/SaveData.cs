@@ -11,6 +11,9 @@ namespace Lego.ChaosMod.Backend;
 /// </summary>
 public sealed class SaveData
 {
+    /// <summary>
+    /// Only accepts bool, int, uint, float, string, double, float[], int[], string[], double[], uint[], bool, UnityEngine.Color.
+    /// </summary>
     public readonly struct DataValue
     {
         public readonly object Value;
@@ -261,6 +264,11 @@ public sealed class SaveData
 
         dspe();
     }
+
+    /// <summary>
+    /// Checks if table has <paramref name="key"/>.
+    /// </summary>
+    public bool HasKey(string key) => data.ContainsKey(key);
 
     string TypeToString(object value)
     {

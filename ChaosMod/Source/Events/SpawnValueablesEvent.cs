@@ -10,9 +10,9 @@ public class SpawnValuablesEvent: ChaosEvent // i dont know how to spawn valuabl
         ID = 24;
     }
 
-    public override void Start()
+    public override void OnStart()
     {
-        base.Start();
+        base.OnStart();
 
 
     }

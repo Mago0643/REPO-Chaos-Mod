@@ -11,7 +11,5 @@ public class InfiniteStaminaEvent: ChaosEvent
     }
 
     public override void Update()
-    {
-        PlayerController.instance.EnergyCurrent = PlayerController.instance.EnergyStart;
-    }
+        => PlayerController.instance.EnergyCurrent = PlayerController.instance.EnergyStart;
 }

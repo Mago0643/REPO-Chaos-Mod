@@ -11,23 +11,22 @@ public class FuckGravityEvent: ChaosEvent
         ID = 39;
     }
 
+    public override void OnStart() {
+        gravity = -9.81f;
+    }
+
     float gravity = -9.81f;
 
-    float rand()
-    {
-        return (Random.Range(0, 2) - 0.5f) * 0.3f;
-    }
+    float rand() => (Random.Range(0, 2) - 0.5f) * 0.3f;
 
     public override void Update()
     {
         gravity += rand();
         Physics.gravity = new Vector3(0f, gravity, 0f);
-        base.Update();
     }
 
     public override void OnFinished()
     {
         Physics.gravity = new Vector3(0f, -9.81f, 0f);
-        base.OnFinished();
     }
 }

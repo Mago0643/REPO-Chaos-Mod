@@ -13,17 +13,15 @@ public class OilFloorEvent: ChaosEvent // this is unused
     }
 
     private List<PlayerAvatar> players = new List<PlayerAvatar>();
-    public override void Start()
+    public override void OnStart()
     {
         players = SemiFunc.PlayerGetAll();
-
-        base.Start();
     }
 
     public override void Update()
     {
         foreach (PlayerAvatar plr in players) {
-            Logging.Log(plr.GetComponent<Rigidbody>().drag);
+            Logging.Log(plr.GetComponent<Rigidbody>().linearDamping);
         }
     }
 }

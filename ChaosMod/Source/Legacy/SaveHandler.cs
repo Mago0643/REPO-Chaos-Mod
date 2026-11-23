@@ -4,9 +4,10 @@ using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Lego.ChaosMod.Backend;
 
 // IGNORE THIS
-namespace Lego.ChaosMod.Backend;
+namespace Lego.ChaosMod.Legacy;
 internal sealed class SaveHandler: MonoBehaviour
 {
     private Toggle makeBackup;

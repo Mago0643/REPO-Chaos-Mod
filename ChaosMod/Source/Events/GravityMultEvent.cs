@@ -17,9 +17,9 @@ public class GravityMultEvent: ChaosEvent
     public override string GetName()
         => Language.GetText(nameKey).Replace("%f", mults[selectedIdx].ToString());
 
-    public override void Start()
+    public override void OnStart()
     {
-        base.Start();
+        base.OnStart();
         selectedIdx = Random.Range(0, mults.Length);
         Physics.gravity = new Vector3(0f, -9.81f * mults[selectedIdx], 0f);
     }

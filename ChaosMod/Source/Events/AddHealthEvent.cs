@@ -4,11 +4,11 @@ using UnityEngine;
 namespace Lego.ChaosMod.Events;
 public class AddHealthEvent: ChaosEvent
 {
-    internal static int[] amounts = [];
-    internal static int selected = 0;
+    int[] amounts = [];
+    int selected = 0;
     public AddHealthEvent(int[] amounts): base("evt_health_positive", "evt_health_desc")
     {
-        AddHealthEvent.amounts = amounts;
+        this.amounts = amounts;
         nameKey = "Give Health";
         isOnce = true;
         options.oncePerLevel = true;
@@ -18,10 +18,7 @@ public class AddHealthEvent: ChaosEvent
     public override string GetName()
         => amounts[selected] >= 0 ? "evt_add_health_positive" : "evt_add_health_negative";
 
-    public override void Start()
-    {
-        base.Start();
-
+    public override void OnStart() {
         selected = Random.Range(0, amounts.Length);
         int amount = amounts[selected];
         ForceUpdateName();

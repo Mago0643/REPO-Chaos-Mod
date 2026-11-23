@@ -10,21 +10,15 @@ public class NoJumpAndSprintEvent: ChaosEvent // this is so evil
         ID = 19;
     }
 
-    public override void Update()
-    {
-        base.Update();
-
+    public override void Update() {
         PlayerController.instance.EnergyCurrent = 0f;
         PlayerController.instance.JumpExtraCurrent = 0;
         PlayerController.instance.OverrideJumpCooldown(timerSelf);
     }
 
-    public override void OnFinished()
-    {
-        base.OnFinished();
-
+    public override void OnFinished() {
         PlayerController.instance.EnergyCurrent = PlayerController.instance.EnergyStart;
-        PlayerController.instance.OverrideJumpCooldown(0f);
         PlayerController.instance.JumpExtraCurrent = PlayerController.instance.JumpExtra;
+        PlayerController.instance.OverrideJumpCooldown(0f);
     }
 }
