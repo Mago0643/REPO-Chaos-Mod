@@ -19,6 +19,7 @@ public sealed class SaveData
         public readonly object Value;
         private DataValue(object v) => Value = v;
 
+        // damn
         public static implicit operator DataValue(bool v)   => new(v);
         public static implicit operator DataValue(int v)    => new(v);
         public static implicit operator DataValue(uint v)   => new(v);
@@ -32,6 +33,21 @@ public sealed class SaveData
         public static implicit operator DataValue(uint[] v) => new(v);
         public static implicit operator DataValue(bool[] v) => new(v);
         public static implicit operator DataValue(UnityEngine.Color v) => new(v);
+
+        // gosh darn it
+        public static explicit operator bool(DataValue d) => (bool)d.Value;
+        public static explicit operator int(DataValue d) => (int)d.Value;
+        public static explicit operator uint(DataValue d) => (uint)d.Value;
+        public static explicit operator float(DataValue d) => (float)d.Value;
+        public static explicit operator string(DataValue d) => (string)d.Value;
+        public static explicit operator double(DataValue d) => (double)d.Value;
+        public static explicit operator float[](DataValue d) => (float[])d.Value;
+        public static explicit operator int[](DataValue d) => (int[])d.Value;
+        public static explicit operator string[](DataValue d) => (string[])d.Value;
+        public static explicit operator double[](DataValue d) => (double[])d.Value;
+        public static explicit operator uint[](DataValue d) => (uint[])d.Value;
+        public static explicit operator bool[](DataValue d) => (bool[])d.Value;
+        public static explicit operator UnityEngine.Color(DataValue d) => (UnityEngine.Color)d.Value;
     }
 
     public string header = "";

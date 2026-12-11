@@ -25,6 +25,9 @@
   "options_event_despawn_time": "Text Despawn time",
   "options_event_despawn_time_desc": "This sets once-trigger event text's despawn time.\n(it is the thing that shows event name on screen with no time)\nIf value is zero, then it will be deleted on speific position.",
 
+  "options_evt_break_door_funni": "Throw doors",
+  "options_evt_possible_health": "Possible numbers",
+
   "evt_none": "Nothing",
   "evt_none_desc": "It's nothing. has no effect.",
   "evt_spawn_monsters": "Spawn %f Monsters",
@@ -41,8 +44,7 @@
   "evt_break_all_door_desc": "Breaks all hingies, even drawer doors.",
   "evt_hallucination": "Auditory hallucination",
   "evt_hallucination_desc": "Did you fell for it?",
-  "evt_health_positive": "Heal Players",
-  "evt_health_negative": "Hurt Players",
+  "evt_health": "Give Health to Players",
   "evt_health_desc": "Call or text 1-800-GAMBLER.",
   "evt_hide_health": "Hide Health",
   "evt_hide_health_desc": "From now on, be careful.",

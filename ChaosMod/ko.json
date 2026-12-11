@@ -25,6 +25,9 @@
   "options_event_despawn_time": "텍스트 디스폰 시간",
   "options_event_despawn_time_desc": "한 번 실행되는 이벤트의 텍스트가\n화면에서 몇 초 뒤에 사라질 지 결정합니다. (0으로 해놓을 시 특정 위치에서 사라집니다.)",
 
+  "options_evt_break_door_funni": "문 던지기",
+  "options_evt_possible_health": "가능한 수",
+
   "evt_none": "별일 없음",
   "evt_none_desc": "진짜 아무 효과도 없습니다.",
   "evt_spawn_monsters": "몬스터 %f마리 소환",
@@ -41,8 +44,7 @@
   "evt_break_all_door_desc": "모든 문을 다 부숴버립니다. 심지어 서랍 문까지요. 문이란 문은 죄다 부숴버립니다.",
   "evt_hallucination": "환청",
   "evt_hallucination_desc": "속으셨나요?",
-  "evt_health_positive": "플레이어 체력 회복",
-  "evt_health_negative": "플레이어 체력 가져가기",
+  "evt_health": "플레이어 체력 주기",
   "evt_health_desc": "도박 중독은 국번없이 1336",
   "evt_hide_health": "체력 숨기기",
   "evt_hide_health_desc": "지금부터는 조심하도록 해요.",

@@ -1,47 +1,43 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 using DataValue = Lego.ChaosMod.Backend.SaveData.DataValue;
 
 namespace Lego.ChaosMod.Backend;
-public struct EventOptions {
+public struct EventOptions(float chance = 1f, bool oncePerLevel = false, bool multiplayerOnly = false, bool singleplayerOnly = false, bool hideTimer = false) {
     /// <summary>
-    /// The probability that the event will occur. (0 ~ 1 range)
+    /// The probability that the event will occur. (0f ~ 1f range)
     /// </summary>
-    public float chance = 1f;
+    public float chance = Mathf.Clamp01(chance);
 
     /// <summary>
     /// Whether the event should run only once per level.
     /// </summary>
-    public bool oncePerLevel = false;
+    public bool oncePerLevel = oncePerLevel;
 
     /// <summary>
     /// Whether the event should run only in multiplayer.
     /// </summary>
-    public bool multiplayerOnly = false;
+    public bool multiplayerOnly = multiplayerOnly;
 
     /// <summary>
     /// Whether the event should run only in singleplayer.
     /// </summary>
-    public bool singleplayerOnly = false;
+    public bool singleplayerOnly = singleplayerOnly;
 
     /// <summary>
     /// Whether the event should not display time text. <para>
     /// This is useful for making fake once events.    </para>
     /// If you're changing this after text is created, call <c>ChaosEvent.ForceUpdateName</c> to update it manually.
     /// </summary>
-    public bool hideTimer = false;
+    public bool hideTimer = hideTimer;
 
-    
-
-    public EventOptions(float chance = 1f, bool oncePerLevel = false, bool multiplayerOnly = false, bool singleplayerOnly = false, bool hideTimer = false)
-    {
-        this.chance = Mathf.Clamp01(chance);
-        this.oncePerLevel = oncePerLevel;
-        this.multiplayerOnly = multiplayerOnly;
-        this.singleplayerOnly = singleplayerOnly;
-        this.hideTimer = hideTimer;
-    }
+    /// <summary>
+    /// Makes timer events acts like "once" event. <para>
+    /// Hides the timer text, and does not disappear when timer hits zero.</para>
+    /// </summary>
+    public bool actAsOnceEvent = false;
 }
 
 public sealed class EventPrefs {
@@ -58,6 +54,8 @@ public sealed class EventPrefs {
     /// <b>Please remind that description can not be seen with some value types.</b></para>
     /// </summary>
     public string descKey = "missing_translation";
+
+    internal static bool SaveDataKeyError = true;
     
     /// <summary>
     /// The save data key for this config data.
@@ -65,7 +63,7 @@ public sealed class EventPrefs {
     public string saveDataKey {
         get => _saveDataKey;
         set {
-            if (!string.IsNullOrEmpty(exception_save_key_name.Find(str => str == value))) {
+            if (SaveDataKeyError && !string.IsNullOrEmpty(exception_save_key_name.Find(str => str == value))) {
                 Logging.Error($"You cannot use keyword \"{value}\" as a config key.");
                 return;
             }
@@ -74,6 +72,9 @@ public sealed class EventPrefs {
     }
     private string _saveDataKey = "";
 
+    /// <summary>
+    /// Default value for this config.
+    /// </summary>
     public DataValue defaultValue;
     
     /// <summary>
@@ -85,6 +86,11 @@ public sealed class EventPrefs {
     /// The config target of chaos event.
     /// </summary>
     public ChaosEvent Event { get; internal set; }
+
+    /// <summary>
+    /// Fired when <see cref="Value"/> is changed.
+    /// </summary>
+    public UnityEvent<DataValue> OnChangeValue = new();
 
     /// <summary>
     /// Creates new Event Config data.
@@ -99,6 +105,8 @@ public sealed class EventPrefs {
         this.saveDataKey = saveDataKey;
         this.Event = cEvent;
         this.defaultValue = defaultValue;
+
+        GetValueFromPreferences();
     }
 
     /// <summary>
@@ -112,11 +120,12 @@ public sealed class EventPrefs {
         this.saveDataKey = saveDataKey;
         this.Event = cEvent;
         this.defaultValue = defaultValue;
+
+        GetValueFromPreferences();
     }
 
     bool PrefNullCheck(SaveData prefs) {
         if (prefs == null) {
-            Logging.Error("Failed to write config data to the preferences.");
             Logging.Error("Preferences are not initialized. You shouldn't seeing this. What have you done?");
             return true;
         }
@@ -139,19 +148,30 @@ public sealed class EventPrefs {
     /// </summary>
     public DataValue GetValueFromPreferences() {
         var prefs = ChaosMod.GetPreferences();
-        if (PrefNullCheck(prefs)) return defaultValue;
+        if (PrefNullCheck(prefs)) {
+            _Internal_Change_Value(defaultValue);
+            return Value;
+        }
 
-        if (prefs.HasKey($"{Event.ogNameKey}_{saveDataKey}"))
-            return prefs.Get<DataValue>($"{Event.ogNameKey}_{saveDataKey}");
+        if (prefs.HasKey($"{Event.ogNameKey}_{saveDataKey}")) {
+            _Internal_Change_Value(prefs.Get<DataValue>($"{Event.ogNameKey}_{saveDataKey}"));
+            return Value;
+        }
         Logging.Error($"Cannot found config data with key: \"{Event.ogNameKey}_{saveDataKey}\"");
-        return defaultValue;
+        _Internal_Change_Value(defaultValue);
+        return Value;
+    }
+
+    internal void _Internal_Change_Value(DataValue val)
+    {
+        Value = val;
+        OnChangeValue?.Invoke(Value);
     }
 }
 
 [Obsolete("Modifier is deprecated, use ChaosEvent instead.")]
 public abstract class Modifier: ChaosEvent { public Modifier(string nameKey, string descriptionKey): base(nameKey, descriptionKey) {} }
-public abstract class ChaosEvent
-{
+public abstract class ChaosEvent {
     /// <summary>
     /// The instance of <c>ChaosController</c>.
     /// </summary>
@@ -221,27 +241,27 @@ public abstract class ChaosEvent
     /// <summary>
     /// Fired when players revived.
     /// </summary>
-    public Action<PlayerAvatar> onPlayerRespawned;
+    public UnityEvent<PlayerAvatar> onPlayerRespawned;
 
     /// <summary>
     /// Fired when player is dead.
     /// </summary>
-    public Action<PlayerAvatar> onPlayerDead;
+    public UnityEvent<PlayerAvatar> onPlayerDead;
 
     /// <summary>
     /// Fired when enemy is despawned.
     /// </summary>
-    public Action<EnemyParent> onEnemyDespawned;
+    public UnityEvent<EnemyParent> onEnemyDespawned;
 
     /// <summary>
     /// Fired when enemy is respawned.
     /// </summary>
-    public Action<EnemyParent> onEnemyRespawned;
+    public UnityEvent<EnemyParent> onEnemyRespawned;
 
     /// <summary>
     /// Fired when enemy is dead.
     /// </summary>
-    public Action<EnemyParent> onEnemyDeath;
+    public UnityEvent<EnemyParent> onEnemyDeath;
 
     /// <summary>
     /// User's preferences for this event.
@@ -260,11 +280,14 @@ public abstract class ChaosEvent
         this.descriptionKey = descriptionKey;
         options = new EventOptions();
 
+        // i should kms (keep myself safe) for doing this
+        EventPrefs.SaveDataKeyError = false;
         defaultPrefs = [
             new(this, "options_evts_enabled", "enabled", true),
             new(this, "options_evts_chance", "chance", 0f),
             new(this, "options_evts_range", "timeMult", 1f)
         ];
+        EventPrefs.SaveDataKeyError = true;
     }
 
     /// <summary>

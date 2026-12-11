@@ -27,7 +27,7 @@ public sealed class ChaosEventManager {
     {
         object[][] DefaultEventTypes = [ // [event_type_name, constructor_parameters, ...]
             ["NothingEvent"], ["TumbleEvent"], ["KillAllMonsterEvent"], ["GameSpeedEvent", new float[] { 2f, .75f }],
-            ["BreakAllDoorEvent"], ["PlayMonsterSoundEvent"], ["AddHealthEvent", new int[] { 100, 50, 0, -25 }],
+            ["BreakAllDoorEvent"], ["PlayMonsterSoundEvent"], ["AddHealthEvent"],
             ["HideHealthUIEvent"], ["HideSprintUIEvent"], ["JointAreDoorsEvent"], ["DuckMadnessEvent"],
             ["SayRandomThingsEvent"], ["ShakeScreenEvent"], ["IncreaseValuableWorthEvent", new float[] { 2f, .9f }],
             ["SpinEternallyEvent"], ["FriendlyMonstersEvent"], ["VoicePitchEvent", new float[] {0.75f, 1.5f}], ["DisablePostProcessingEvent"],
@@ -41,15 +41,15 @@ public sealed class ChaosEventManager {
         foreach (var entry in DefaultEventTypes) {
             string tName = (string)entry[0];
             Type t = typeof(NothingEvent).Assembly.GetTypes().First(t => t.Name == tName);
-            object[] args = entry.Skip(1).ToArray();
+            object[] args = [.. entry.Skip(1)];
             QueuedEvents.Add((ChaosEvent)Activator.CreateInstance(t, args)!);
         }
 
         if (ChaosMod.IsDebug)
             Logging.Log("There's currently " + QueuedEvents.Count + " events active.");
 
-        foreach (ChaosEvent mod in QueuedEvents)
-        {
+        foreach (ChaosEvent mod in QueuedEvents) {
+            mod.OnRegister();
             if (callback != null) callback(mod);
             _events.Add(mod);
             _eventDick.Add(mod.nameKey, mod);
@@ -60,22 +60,15 @@ public sealed class ChaosEventManager {
     }
 
     // I'm planning to make other peoples can make their unique events.
-    public static void Register(ChaosEvent mod)
-    {
+    public static void Register(ChaosEvent mod) {
         if (cannotAddEvents) {
-            Logging.Error("You cannot add a Modifier in runtime. This function only works on Awake().");
+            Logging.Error("You cannot add a Chaos Event after manager initalized. Maybe try it on your mod's Awake() function?");
             return;
         }
         QueuedEvents.Add(mod);
     }
 
-    internal static readonly List<ChaosEvent> Excludes = new List<ChaosEvent>();
+    internal static readonly List<ChaosEvent> Excludes = [];
     public static bool CheckExcludes(ChaosEvent mod)
-    {
-        List<ChaosEvent> list = Excludes.FindAll(e =>
-        {
-            return e.GetName() == mod.GetName();
-        });
-        return list.Count > 0;
-    }
+        => Excludes.FindAll(e => e.GetName() == mod.GetName()).Count > 0;
 }

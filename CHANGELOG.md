@@ -12,6 +12,8 @@ Is there anybody who watches this?
 	> 새 모드 아이콘입니다! 완벽하진 않지만, 전보다는 낫죠.
 - Reworked the config menu using `MenuLib`!
 	> `MenuLib`를 이용해 콘피그 메뉴를 다시 만들었습니다!
+- Added custom options for each events!
+	> 각 이벤트에 개별 설정을 추가했습니다!
 
 ### Changes (수정점)
 - Changed the way how events are handled.

@@ -11,7 +11,7 @@ public class SpinEternallyEvent: ChaosEvent
         maxTimer = 40f;
         ID = 17;
 
-        onEnemyRespawned += e => e.Enemy.Stunned = true;
+        onEnemyRespawned.AddListener(e => e.Enemy.Stunned = true);
     }
 
     public override void Update()

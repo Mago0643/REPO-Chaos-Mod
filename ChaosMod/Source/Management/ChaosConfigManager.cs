@@ -24,13 +24,13 @@ public sealed class ChaosConfigManager
         }
         registered = true;
 
-        PAGE_NAME = Language.GetText("button_config");
-        MenuAPI.BuilderDelegate callback = (Transform parent) => {
+        PAGE_NAME = Language.GetText("button_config", "Chaos Mod Config");
+        MenuAPI.BuilderDelegate callback = parent => {
             var btn = MenuAPI.CreateREPOButton(PAGE_NAME, CreateConfigMenu, parent);
             btn.rectTransform.localPosition = new Vector2((CANVAS_WIDTH - btn.rectTransform.sizeDelta.x) / 2f, 0f);
         };
 
-        MenuAPI.BuilderDelegate titleCallback = (Transform parent) => {
+        MenuAPI.BuilderDelegate titleCallback = parent => {
             titleButton = MenuAPI.CreateREPOButton(PAGE_NAME, CreateConfigMenu, parent);
             titleButton.rectTransform.localPosition = new Vector2((CANVAS_WIDTH - titleButton.rectTransform.sizeDelta.x) / 2f, -200f);
             TitleMenuAnimation();
@@ -404,11 +404,18 @@ public sealed class ChaosConfigManager
     {
         var page = menuPage!;
 
-        page.AddElementToScrollView(parent => {
-            var label = MenuAPI.CreateREPOLabel(Language.GetText("options_events_not_yet", "Sorry!\nThis menu is currently being worked on.\nIt will be updated in the next update!"), parent);
-            label.labelTMP.enableAutoSizing = false;
-            label.labelTMP.fontSize = 15;
-            return label.rectTransform;
-        });
+        foreach (var f in ChaosEventManager._events) {
+            page.AddElementToScrollView(t => {
+                string name = f.GetName();
+                var REPO = MenuAPI.CreateREPOButton(
+                    name, () => {
+                        Logging.Log("I WAS PRESSED FUCKER");
+                    }, t
+                );
+                return REPO.rectTransform;
+            });
+        }
+
+        
     }
 }
