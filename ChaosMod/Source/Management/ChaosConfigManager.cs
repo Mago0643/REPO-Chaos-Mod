@@ -405,17 +405,19 @@ public sealed class ChaosConfigManager
         var page = menuPage!;
 
         foreach (var f in ChaosEventManager._events) {
+            Logging.Log(f.GetName());
             page.AddElementToScrollView(t => {
                 string name = f.GetName();
                 var REPO = MenuAPI.CreateREPOButton(
                     name, () => {
-                        Logging.Log("I WAS PRESSED FUCKER");
+                        Logging.Log("I WAS PRESSED");
+                        // TODO: Make an real config menu if button is pressed.
                     }, t
                 );
                 return REPO.rectTransform;
             });
         }
 
-        
+
     }
 }

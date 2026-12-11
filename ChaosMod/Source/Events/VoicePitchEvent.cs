@@ -7,7 +7,7 @@ public class VoicePitchEvent: ChaosEvent
     float[] pitches = [];
     int selectedIdx = 0;
 
-    public VoicePitchEvent(float[] pitches): base("목소리 음조절", "목소리의 음을 조절합니다.")
+    public VoicePitchEvent(float[] pitches): base("evt_voice_pitch", "evt_voice_pitch_desc")
     {
         minTimer = 30f;
         maxTimer = 60f;

@@ -113,6 +113,8 @@
   "evt_did_you_see_that": "별일 없음 ",
   "evt_did_you_see_that_reveal": "👀👀 방금 그거 봤어요???",
   "evt_did_you_see_that_desc": "👀👀👀👀",
+  "evt_voice_pitch": "목소리 음조절",
+  "evt_voice_pitch_desc": "목소리 음을 조절해요!",
 
   "exception_endofstream_config_1": "EndOfStreamException 오류가 발생했습니다. 설정 파일이 손상됐거나 빈 거 같습니다.",
   "exception_endofstream_config_2": "이 오류는 설정창 들어가서 아무거나 바꾸면 해결할 수 있습니다.",

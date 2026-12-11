@@ -113,6 +113,8 @@
   "evt_did_you_see_that": "Nothing ",
   "evt_did_you_see_that_reveal": "👀👀 did you see that???",
   "evt_did_you_see_that_desc": "👀👀👀👀",
+  "evt_voice_pitch": "Change Voice Pitch",
+  "evt_voice_pitch_desc": "Changes voice pitch!",
 
   "exception_endofstream_config_1": "You got EndOfStreamException, maybe the settings file has been corruptted, or empty.",
   "exception_endofstream_config_2": "Do not worry. You can repair that for just opening settings menu and changing something.",

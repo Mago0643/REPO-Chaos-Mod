@@ -226,7 +226,7 @@ public abstract class ChaosEvent {
     /// <summary>
     /// Whether this event is running.
     /// </summary>
-    public bool isRunning { get => timerSelf > 0f; }
+    public bool IsRunning { get => timerSelf > 0f; }
 
     /// <summary>
     /// The special ID of this event.
@@ -239,29 +239,29 @@ public abstract class ChaosEvent {
     public bool enabled = true;
 
     /// <summary>
-    /// Fired when players revived.
+    /// Fired when player is revived.
     /// </summary>
-    public UnityEvent<PlayerAvatar> onPlayerRespawned;
+    public UnityEvent<PlayerAvatar> onPlayerRespawned = new();
 
     /// <summary>
     /// Fired when player is dead.
     /// </summary>
-    public UnityEvent<PlayerAvatar> onPlayerDead;
+    public UnityEvent<PlayerAvatar> onPlayerDead = new();
 
     /// <summary>
     /// Fired when enemy is despawned.
     /// </summary>
-    public UnityEvent<EnemyParent> onEnemyDespawned;
+    public UnityEvent<EnemyParent> onEnemyDespawned = new();
 
     /// <summary>
     /// Fired when enemy is respawned.
     /// </summary>
-    public UnityEvent<EnemyParent> onEnemyRespawned;
+    public UnityEvent<EnemyParent> onEnemyRespawned = new();
 
     /// <summary>
     /// Fired when enemy is dead.
     /// </summary>
-    public UnityEvent<EnemyParent> onEnemyDeath;
+    public UnityEvent<EnemyParent> onEnemyDeath = new();
 
     /// <summary>
     /// User's preferences for this event.
