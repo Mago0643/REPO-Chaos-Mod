@@ -139,7 +139,6 @@ public sealed class ChaosConfigManager
     static void CreateSettingCategoryMenu(string categoryKey)
     {
         if (menuPage != null) {
-            menuPage.ClosePage(true);
             Object.Destroy(menuPage.gameObject);
         }
 
@@ -151,12 +150,14 @@ public sealed class ChaosConfigManager
 
         isInConfigMenu = true;
 
-        var page = MenuAPI.CreateREPOPopupPage(categoryKey, REPOPopupPage.PresetSide.Right, false, false, 5f);
+        var page = MenuAPI.CreateREPOPopupPage(categoryKey, REPOPopupPage.PresetSide.Right, true, false, 5f);
         page.scrollView.scrollSpeed = 3f;
 
         MakeLocalized(categoryKey, null!, t => page.headerTMP.text = t);
 
         menuPage = page;
+
+        if (realConfigMenu != null) realConfigMenu.ClosePage(true);
 
         switch (categoryKey) {
             case string s when s == categories[0]: { // General
@@ -224,8 +225,8 @@ public sealed class ChaosConfigManager
         LocalizedElementCallbacks.Add(Run);
     }
 
-    static REPOTextScroller AddREPOTextScroller(TMP_Text text, int maxCharacters)
-    {
+    // how the fuc do i make this shit not bugged
+    static REPOTextScroller AddREPOTextScroller(TMP_Text text, int maxCharacters) {
         var scroller = text.gameObject.AddComponent<REPOTextScroller>();
         scroller.maxCharacters = maxCharacters;
         text.enableAutoSizing = false;
@@ -400,19 +401,71 @@ public sealed class ChaosConfigManager
         });
     }
 
+    static REPOPopupPage? realConfigMenu;
     static void CreateCategoryEvents()
     {
         var page = menuPage!;
 
+        System.Action openMenu = () => page.OpenPage(true);
+        System.Func<Transform, EventPrefs, RectTransform> addConfigElement = (parent, prefs) => {
+            REPOElement element = null!; // stfu
+            switch (prefs.ValueType.ToString()) { // If you're seeing this, i know this is not an great solution. maybe i'll make it better some time
+                case "System.Int32" or "System.Single": {
+                    element = MenuAPI.CreateREPOSlider(
+                        Language.GetText(prefs.nameKey),
+                        Language.GetText(prefs.descKey), fl => {
+                            prefs.Value = fl;
+                            prefs.Save();
+                        }, parent, min: prefs.minValue, max: prefs.maxValue, precision: prefs.precision
+                    );
+                    break;
+                }
+                
+                default: {
+                    element = MenuAPI.CreateREPOLabel("Unknown Type", parent);
+                    break;
+                }
+            }
+            return element?.rectTransform;
+        };
+
         foreach (var f in ChaosEventManager._events) {
-            Logging.Log(f.GetName());
-            page.AddElementToScrollView(t => {
+            page.AddElementToScrollView(parent => {
                 string name = f.GetName();
+                var defprefs = f.defaultPrefs;
+                var cusprefs = f.prefs;
                 var REPO = MenuAPI.CreateREPOButton(
                     name, () => {
-                        Logging.Log("I WAS PRESSED");
-                        // TODO: Make an real config menu if button is pressed.
-                    }, t
+                        page.ClosePage(false);
+                        lastSelectedCategoryKey = "";
+
+                        // the "real" config menu.
+                        realConfigMenu = MenuAPI.CreateREPOPopupPage(name, REPOPopupPage.PresetSide.Right, false, false);
+                        realConfigMenu.onEscapePressed = () => false;
+
+                        // make default config
+                        realConfigMenu.AddElementToScrollView(parent => {
+                            var text = MenuAPI.CreateREPOLabel("Default Config", parent);
+                            return text.rectTransform;
+                        });
+
+                        foreach (var conf in defprefs)
+                            realConfigMenu.AddElementToScrollView(parent => addConfigElement(parent, conf));
+
+                        // make custom event settings (if there is one)
+                        if (cusprefs.Count > 0) {
+                            realConfigMenu.AddElementToScrollView(parent => {
+                                var text = MenuAPI.CreateREPOLabel("Event Config", parent);
+                                return text.rectTransform;
+                            });
+
+                            foreach (var conf in cusprefs)
+                                realConfigMenu.AddElementToScrollView(parent => addConfigElement(parent, conf));
+                        }
+                        
+
+                        realConfigMenu.OpenPage(false);
+                    }, parent
                 );
                 return REPO.rectTransform;
             });

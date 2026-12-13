@@ -75,7 +75,14 @@ public sealed class EventPrefs {
     /// <summary>
     /// Default value for this config.
     /// </summary>
-    public DataValue defaultValue;
+    public DataValue DefaultValue {
+        get => _dv;
+        set {
+            _dv = value;
+            ValueType = value.GetType();
+        }
+    }
+    private DataValue _dv;
     
     /// <summary>
     /// The current data value from preferences.
@@ -93,6 +100,24 @@ public sealed class EventPrefs {
     public UnityEvent<DataValue> OnChangeValue = new();
 
     /// <summary>
+    /// The type of the value.
+    /// </summary>
+    public Type ValueType { get; private set; }
+
+    /// <summary>
+    /// Mininum value of the <see cref="Value"/> if the type is numeric type.
+    /// </summary>
+    public float minValue = float.MinValue;
+    /// <summary>
+    /// Maxinum value of the <see cref="Value"/> if the type is numeric type.
+    /// </summary>
+    public float maxValue = float.MaxValue;
+    /// <summary>
+    /// this setting is about config menu
+    /// </summary>
+    public int precision = 2;
+
+    /// <summary>
     /// Creates new Event Config data.
     /// </summary>
     /// <param name="cEvent">The target chaos event.</param>
@@ -104,7 +129,7 @@ public sealed class EventPrefs {
         this.descKey = descKey;
         this.saveDataKey = saveDataKey;
         this.Event = cEvent;
-        this.defaultValue = defaultValue;
+        this.DefaultValue = defaultValue;
 
         GetValueFromPreferences();
     }
@@ -119,7 +144,7 @@ public sealed class EventPrefs {
         this.nameKey = nameKey;
         this.saveDataKey = saveDataKey;
         this.Event = cEvent;
-        this.defaultValue = defaultValue;
+        this.DefaultValue = defaultValue;
 
         GetValueFromPreferences();
     }
@@ -149,7 +174,7 @@ public sealed class EventPrefs {
     public DataValue GetValueFromPreferences() {
         var prefs = ChaosMod.GetPreferences();
         if (PrefNullCheck(prefs)) {
-            _Internal_Change_Value(defaultValue);
+            _Internal_Change_Value(DefaultValue);
             return Value;
         }
 
@@ -158,7 +183,7 @@ public sealed class EventPrefs {
             return Value;
         }
         Logging.Error($"Cannot found config data with key: \"{Event.ogNameKey}_{saveDataKey}\"");
-        _Internal_Change_Value(defaultValue);
+        _Internal_Change_Value(DefaultValue);
         return Value;
     }
 
